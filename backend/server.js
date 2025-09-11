@@ -3,6 +3,13 @@ import dotenv from "dotenv";
 dotenv.config();
 
 import express from "express";
+import cors from "cors";
+
+
+// ✅ Allow your frontend to call backend
+
+
+
 import http from "http";
 import fs from "fs";
 import { Server } from "socket.io";
@@ -10,14 +17,21 @@ import { Server } from "socket.io";
 import sequelize from "./db.js";
 import { Trip, Seat, Booking } from "./models/index.js";
 import redis from "./redisClient.js"; // our client
-import cors from "cors";
 
 const app = express();
+
+
 const server = http.createServer(app);
 const io = new Server(server, { cors: { origin: "*" } });
 
-app.use(cors());
 app.use(express.json());
+app.use(cors({
+  origin: [
+    "http://localhost:5173", // dev (vite)
+    "https://realtime-bus-ticketing-1.onrender.com" // deployed frontend
+  ],
+  credentials: true
+}));
 
 // Load Lua script (optional)
 let luaSha = null;
