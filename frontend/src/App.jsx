@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { getTrips, getSeats, holdSeats, purchaseSeats } from "./api";
-import './app.css';
+import './App.css';
 
 function App() {
   const [trips, setTrips] = useState([]);
