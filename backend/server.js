@@ -4,36 +4,48 @@ dotenv.config();
 
 import express from "express";
 import cors from "cors";
-
-
-// ✅ Allow your frontend to call backend
-
-
-
 import http from "http";
-import fs from "fs";
 import { Server } from "socket.io";
 
+// ✅ Import DB + models
 import sequelize from "./db.js";
 import { Trip, Seat, Booking } from "./models/index.js";
-import redis from "./redisClient.js"; // our client
+import redis from "./redisClient.js";
 
 const app = express();
+
+// ✅ Apply CORS first
+app.use(
+  cors({
+    origin: [
+      "http://localhost:5173", // Vite dev
+      "http://localhost:3000", // React dev
+      "https://realtime-bus-ticketing-2.onrender.com", // deployed frontend
+    ],
+    methods: ["GET", "POST", "PUT", "DELETE", "OPTIONS"],
+    allowedHeaders: ["Content-Type", "Authorization"],
+    credentials: true,
+  })
+);
+
+// ✅ JSON parser after CORS
 app.use(express.json());
 
+// ✅ Create HTTP + Socket.IO server
 const server = http.createServer(app);
-const io = new Server(server, { cors: { origin: "*" } });
+const io = new Server(server, {
+  cors: {
+    origin: [
+      "http://localhost:5173",
+      "http://localhost:3000",
+      "https://realtime-bus-ticketing-2.onrender.com",
+    ],
+    methods: ["GET", "POST"],
+    credentials: true,
+  },
+});
 
-app.use(cors({
-  origin: [
-    "http://localhost:5173", // dev (vite)
-    "https://realtime-bus-ticketing-2.onrender.com" // ✅ deployed frontend
-  ],
-  methods: ["GET", "POST", "PUT", "DELETE", "OPTIONS"],
-  allowedHeaders: ["Content-Type", "Authorization"],
-  credentials: true
-}));
-
+// 🔽 You can start defining your routes below this line (luasha)
 
 // Load Lua script (optional)
 let luaSha = null;
@@ -297,6 +309,27 @@ app.get("/seats", async (req, res) => {
   } catch (err) {
     console.error("Seats fetch error:", err);
     res.status(500).json({ error: "Failed to fetch seats" });
+  }
+});
+// -------------------- HEALTH CHECK --------------------
+app.get("/health", async (req, res) => {
+  try {
+    // optional: check DB & Redis
+    await sequelize.authenticate();
+    await redis.ping();
+
+    res.json({
+      ok: true,
+      status: "healthy",
+      timestamp: new Date().toISOString(),
+    });
+  } catch (err) {
+    console.error("Health check failed:", err);
+    res.status(500).json({
+      ok: false,
+      status: "unhealthy",
+      error: err.message,
+    });
   }
 });
 
