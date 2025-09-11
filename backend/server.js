@@ -19,7 +19,7 @@ import { Trip, Seat, Booking } from "./models/index.js";
 import redis from "./redisClient.js"; // our client
 
 const app = express();
-
+app.use(express.json());
 
 const server = http.createServer(app);
 const io = new Server(server, { cors: { origin: "*" } });
