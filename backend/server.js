@@ -318,18 +318,13 @@ app.get("/health", async (req, res) => {
     await sequelize.authenticate();
     await redis.ping();
 
-    res.json({
-      ok: true,
-      status: "healthy",
-      timestamp: new Date().toISOString(),
-    });
+    // Send only HTTP status, no body
+    res.sendStatus(200);
   } catch (err) {
     console.error("Health check failed:", err);
-    res.status(500).json({
-      ok: false,
-      status: "unhealthy",
-      error: err.message,
-    });
+
+    // Send only HTTP status, no body
+    res.sendStatus(500);
   }
 });
 
